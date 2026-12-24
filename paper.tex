@@ -1,0 +1,894 @@
+% Posets whose promotion Markov chain has linear eigenvalues. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Posets whose promotion Markov chain has linear eigenvalues}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9.3in}
+\calclayout
+\raggedbottom
+\emergencystretch=1em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\LL}{\mathcal L}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\fix}{\operatorname{fix}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title[Promotion chains with linear eigenvalues]{Posets whose promotion Markov chain has linear eigenvalues}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{06A07, 60J10, 15A18, 20M30}
+\keywords{promotion, linear extension, poset, Markov chain, eigenvalue, simultaneous triangularization}
+
+\begin{document}
+
+\begin{abstract}
+Ayyer, Klee and Schilling introduced a Markov chain on the linear extensions of a finite poset $P$: every element
+$p$ has a weight $x_p$, and a step promotes the letter $p$ with probability $x_p$. If $P$ is a rooted forest, the
+eigenvalues of the transition matrix are sums of weights. In 2014 they asked for which posets all eigenvalues are
+linear in the weights, and conjectured that then all coefficients are $0$, $1$ or $-1$ and every element has at most
+two covers. We prove that the eigenvalues are linear if and only if the pairs of incomparable elements with a common
+lower bound are pairwise disjoint, or equivalently, if $P$ has no convex subposet isomorphic to one of three posets
+with four, four and five elements. This proves the two statements above, gives the right form of a third part of the
+conjecture, and contains a conjecture of Poznanovi\'c and Stasikelis on posets of height two. We also give the
+multiplicities of all eigenvalues, and show that in all these cases the moves can be brought to triangular form
+simultaneously. The proof counts the fixed points of products of moves. For the converse we show that convex
+subposets inherit linear eigenvalues.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The promotion chain}
+
+Let $P$ be a finite poset with $n$ elements. We write a linear extension of $P$ as a word $w=w_1w_2\cdots w_n$ in
+which every element of $P$ occurs once and in which $w_i<w_j$ in $P$ implies $i<j$. The elements of $P$ are the
+letters of these words. Let $\LL(P)$ be the set of the words and $e(P)$ their number. For $1\le i\le n-1$ let $\tau_i$
+be the map from $\LL(P)$ to itself that exchanges the letters $w_i$ and $w_{i+1}$ if they are incomparable in $P$, and
+leaves $w$ as it is otherwise. We write maps to the right of their argument, so that products of maps are read from
+left to right. For $p\in P$ let $G_p$ be the map from $\LL(P)$ to itself with
+\[
+  wG_p=w\,\tau_i\,\tau_{i+1}\cdots\tau_{n-1},\qquad\text{where $p$ is the letter $w_i$ of $w$.}
+\]
+So the letter $p$ walks to the right. When the next letter is above $p$, then $p$ stops, and this letter walks on in
+its place. If $p$ is the first letter of $w$, then $w\mapsto wG_p$ is Sch\"utzenberger's promotion \cite{Schutz}.
+
+Let $x_p$, $p\in P$, be indeterminates, the \emph{weights}. The \emph{promotion matrix} of $P$ is
+\begin{equation}\label{eq:M}
+  M=M^P=\sum_{p\in P}x_pG_p .
+\end{equation}
+Here $G_p$ also stands for the matrix of the map. Its rows and columns belong to the words in $\LL(P)$, and the entry
+in row $w$ and column $w'$ is $1$ if $wG_p=w'$, and $0$ otherwise. If the weights are nonnegative numbers with sum $1$,
+then $M$ is the transition matrix of a Markov chain on $\LL(P)$, the \emph{promotion chain} of Ayyer, Klee and Schilling
+\cite{AKS1}: choose a letter $p$ with probability $x_p$ and go from $w$ to $wG_p$. If $P$ is an antichain, then $G_p$
+moves the letter $p$ to the end of the word. In this case the chain is known as the Tsetlin library.
+
+\begin{example}\label{ex:first}
+Let $P_0$ be the poset in Figure~\ref{fig:posets}. It has $18$ linear extensions. In the word $w=126354$ the letter $1$
+is stopped at once, because $1<2$. The letter $2$ walks on. It passes $6$ and $3$ and is stopped by $5$. The letter $5$
+passes $4$ and reaches the end. So $wG_1=163245$.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.8,v/.style={circle,fill,inner sep=1.4pt}]
+  \node[v,label=below:{$1$}] (p1) at (1.7,0) {};
+  \node[v,label=left:{$2$}] (p2) at (1.2,1) {};
+  \node[v,label=right:{$3$}] (p3) at (2.2,1) {};
+  \node[v,label=above:{$4$}] (p4) at (1.2,2) {};
+  \node[v,label=above:{$5$}] (p5) at (2.2,2) {};
+  \node[v,label=left:{$6$}] (p6) at (0,1) {};
+  \draw (p1)--(p2);
+  \draw (p1)--(p3);
+  \draw (p2)--(p4);
+  \draw (p2)--(p5);
+  \draw (p3)--(p4);
+  \draw (p3)--(p5);
+  \draw (p6)--(p4);
+  \node at (1.7,-1.2) {$P_0$};
+  \node[v,label=below:{$j$}] (y0) at (6.5,0) {};
+  \node[v,label=above:{$c_1$}] (y1) at (5.5,1) {};
+  \node[v,label=above:{$c_2$}] (y2) at (6.5,1) {};
+  \node[v,label=above:{$c_3$}] (y3) at (7.5,1) {};
+  \draw (y0)--(y1);
+  \draw (y0)--(y2);
+  \draw (y0)--(y3);
+  \node at (6.5,-1.2) {$Y$};
+  \node[v,label=below:{$j$}] (h0) at (10.5,0) {};
+  \node[v,label=left:{$b$}] (h1) at (10,1) {};
+  \node[v,label=right:{$c$}] (h2) at (11,1) {};
+  \node[v,label=left:{$d$}] (h3) at (10,2) {};
+  \draw (h0)--(h1);
+  \draw (h0)--(h2);
+  \draw (h1)--(h3);
+  \node at (10.5,-1.2) {$H$};
+  \node[v,label=below:{$j$}] (w0) at (14,0) {};
+  \node[v,label=below:{$j'$}] (w1) at (15,0) {};
+  \node[v,label=above:{$c$}] (w2) at (13.5,1) {};
+  \node[v,label=above:{$b$}] (w3) at (14.5,1) {};
+  \node[v,label=above:{$c'$}] (w4) at (15.5,1) {};
+  \draw (w0)--(w2);
+  \draw (w0)--(w3);
+  \draw (w1)--(w3);
+  \draw (w1)--(w4);
+  \node at (14.5,-1.2) {$W$};
+\end{tikzpicture}
+\caption{The poset $P_0$ of Example~\ref{ex:first}, and the three forbidden convex subposets $Y$, $H$, $W$ of
+Theorem~\ref{thm:main}.}
+\label{fig:posets}
+\end{figure}
+
+\subsection{The question}
+
+For an antichain the eigenvalues of $M$ are sums of weights. This was found independently by Donnelly \cite{Donnelly},
+Kapoor and Reingold \cite{KR}, and Phatarfod \cite{Phatarfod}. Ayyer, Klee and Schilling \cite[Theorem 5.2]{AKS1}
+generalized it to \emph{rooted forests}, which are the posets in which every element has at most one cover. In this case the
+eigenvalues of $M$ are the sums $x_X=\sum_{p\in X}x_p$ over the up-sets $X$ of $P$, that is, over the sets that contain with
+every element all elements above it, with explicit multiplicities. They observed that the eigenvalues of some other posets are
+linear in the weights too, now with negative coefficients, and that this is not so if one element is covered by three others
+and there are no other relations. So they asked for a classification of the posets for which all eigenvalues are linear in the
+weights, and for the multiplicities in these cases \cite[Section 7]{AKS1}, \cite[Section 7]{AKS2}. From the data of all posets
+with at most $7$ elements they derived a conjecture.
+
+\begin{conjecture}[Ayyer, Klee and Schilling {\cite[Conjecture 7.1]{AKS2}}]\label{conj:AKS}
+Let $P$ be a finite poset that is not a rooted forest, and suppose that all eigenvalues of $M^P$ are linear in the
+weights. Then the following hold.
+\begin{enumerate}
+\item[(1)] The coefficients of the weights in the eigenvalues are $0$, $1$ or $-1$.
+\item[(2)] Every element of $P$ has at most two covers.
+\item[(3)] If $x_p$ has the coefficient $-1$ in some eigenvalue, then $p$ has two covers or one of its covers has two
+covers.
+\end{enumerate}
+\end{conjecture}
+
+Let $+$ denote the disjoint union and $\oplus$ the ordinal sum of posets. A \emph{ladder} is an ordinal sum
+$R_1\oplus R_2\oplus\dots\oplus R_s$ of antichains $R_i$ with one or two elements, its \emph{rungs}. The empty poset is
+a ladder with $s=0$. Poznanovi\'c and Stasikelis \cite[Theorem 5]{PS1} proved that the eigenvalues are linear for all
+posets
+\begin{equation}\label{eq:FL}
+  F_1\oplus L_1+F_2\oplus L_2+\dots+F_k\oplus L_k
+\end{equation}
+with rooted forests $F_i$ and ladders $L_i$, and they gave a rule for computing them. Their Example 12 shows that part
+(3) of Conjecture~\ref{conj:AKS} is false. Let $A_i$ be the antichain with $i$ elements. They also proved linearity for
+the poset that is left if one covering relation of $A_k\oplus A_2$ is removed, and conjectured that any set of these
+relations can be removed.
+
+\begin{conjecture}[Poznanovi\'c and Stasikelis {\cite[Conjecture 26]{PS1}}]\label{conj:PS}
+If the Hasse diagram of $P$ is contained in the Hasse diagram of $A_k\oplus A_2$, then the characteristic polynomial of
+$M^P$ is a product of linear factors.
+\end{conjecture}
+
+In a second paper \cite{PS2} they showed that for the posets \eqref{eq:FL} the maps $G_p$ generate a monoid of a kind for
+which Steinberg \cite{St1,St2} had determined the eigenvalues of random walks, see Remark~\ref{rem:monoid}. Numbers of
+statements and sections in \cite{AKS1,AKS2,AMSV,PS1,PS2,St2} refer to the versions on arXiv.
+
+\subsection{Results}
+
+We say that $M^P$ \emph{has linear eigenvalues} if $\det(z-M^P)$ is a product of factors $z-f$ in which every
+$f=\sum_{p\in P}c_px_p$ is a linear form with complex coefficients. If the weights are restricted by $\sum_px_p=1$, as
+for a Markov chain, then the meaning is the same, because $M^P$ is homogeneous in the weights. A \emph{twin pair} of $P$
+is a set $\{b,c\}$ of two incomparable elements of $P$ that have a common lower bound in $P$. A subset $C$ of $P$ with
+the induced order is a \emph{convex subposet} if $a<q<b$ with $a,b\in C$ and $q\in P$ implies $q\in C$.
+
+\begin{theorem}\label{thm:main}
+For every finite poset $P$ the following statements are equivalent.
+\begin{enumerate}
+\item[(a)] The matrix $M^P$ has linear eigenvalues.
+\item[(b)] There is a basis of $\CC^{\LL(P)}$ in which all matrices $G_p$, $p\in P$, are upper triangular.
+\item[(c)] No convex subposet of $P$ is isomorphic to one of the posets $Y$, $H$, $W$ in Figure~\ref{fig:posets}.
+\item[(d)] Any two different twin pairs of $P$ are disjoint.
+\end{enumerate}
+\end{theorem}
+
+This answers the question of Ayyer, Klee and Schilling. In each of the posets $Y$, $H$ and $W$ two different twin pairs have an
+element in common. Their running example, the poset with the relations $1<3$, $1<4$ and $2<3$, has the only twin pair $\{3,4\}$,
+so its eigenvalues are linear. Of the $16$ posets with four elements only $Y$ and $H$ do not have linear eigenvalues, in
+agreement with \cite[Table 2]{AKS2}. Condition (d) implies that the elements above any given element form a ladder
+(Lemma~\ref{lem:ladder}). Statement (b) is formally stronger than (a). Poznanovi\'c and Stasikelis needed it in their proof and
+did not know whether it is necessary \cite[Remark 11]{PS1}. By the theorem it holds whenever the eigenvalues are linear.
+
+For the multiplicities we need some notation. For $S\subseteq P$ let $S^+$ be the up-set generated by $S$, that is, the
+set of all $q\in P$ with $q\ge p$ for some $p\in S$. Let $\TT(S)$ be the set of all twin pairs $\{b,c\}\subseteq S^+$ such
+that no $p\in S$ satisfies exactly one of the two relations $p\le b$ and $p\le c$. For a set $A$ of twin pairs and
+$p\in P$ let $\eps_A(p)=(-1)^i$, where $i$ is the number of twin pairs $\{b,c\}\in A$ with $p<b$ and $p<c$. We put
+$e(\emptyset)=1$.
+
+\begin{theorem}\label{thm:mult}
+Suppose that $P$ satisfies the conditions in Theorem~\ref{thm:main}. Then the coefficients of the weights in the
+eigenvalues of $M^P$ are $0$, $1$ or $-1$. Let $X\subseteq P$ and $c_p\in\{1,-1\}$ for $p\in X$. The multiplicity of
+$f=\sum_{p\in X}c_px_p$ as an eigenvalue of $M^P$ is
+\begin{equation}\label{eq:mult}
+  \mu(f)=\sum_{X\subseteq S\subseteq P}(-1)^{|S\setminus X|}\,e(P\setminus S^+)\,
+  \bigl|\{A\subseteq\TT(S):\eps_A(p)=c_p\text{ for all }p\in X\}\bigr| .
+\end{equation}
+In particular, the multiplicity of the eigenvalue $0$ is $\sum_{S\subseteq P}(-1)^{|S|}\,2^{|\TT(S)|}\,e(P\setminus S^+)$.
+\end{theorem}
+
+\begin{corollary}\label{cor:conj}
+Suppose that $P$ satisfies the conditions in Theorem~\ref{thm:main}. Then every element of $P$ has at most two covers.
+For $p\in P$ the weight $x_p$ has the coefficient $-1$ in some eigenvalue of $M^P$ if and only if $p$ or an element above
+$p$ has two covers.
+\end{corollary}
+
+So parts (1) and (2) of Conjecture~\ref{conj:AKS} are true. Part (3) becomes true if we replace the covers of $p$ by all
+elements above $p$, and in this form the converse holds as well. The smallest poset for which part (3) fails is given by
+the relations $1<2<3<4$ and $3<5$. Its eigenvalues are $x_1+x_2+x_3+x_4+x_5$ and $-x_1-x_2-x_3$, but neither $1$ nor its
+only cover $2$ has two covers.
+
+Conjecture~\ref{conj:PS} follows from Theorem~\ref{thm:main} at once: if the Hasse diagram of $P$ is contained in that of
+$A_k\oplus A_2$, then only the two upper elements can form a twin pair, and (d) is satisfied. In Section~\ref{sec:height2}
+we compute the multiplicities for these posets. The posets \eqref{eq:FL} satisfy (d) too, because their twin pairs are
+rungs of the ladders $L_i$.
+
+\subsection{The idea of the proof}
+
+The trace of a product of moves $G_p$ is the number of its fixed points. If (d) holds, then this number depends only on how
+often each letter occurs in the product, not on the order of the factors (Proposition~\ref{prop:fix}). A standard argument then
+gives the triangular form in (b), and the traces of the powers of $M$ give the multiplicities (Section~\ref{sec:eigenvalues}).
+For the converse we show in Section~\ref{sec:convex} that convex subposets inherit linear eigenvalues, and that $Y$, $H$ and
+$W$ do not have linear eigenvalues. The combinatorial step from (c) to (d) is in Section~\ref{sec:proof}.
+Section~\ref{sec:complements} contains examples.
+
+\section{The moves}\label{sec:moves}
+
+For $p\in P$ let $P_{>p}$ be the set of all elements above $p$, and let $P_{\ge p}=P_{>p}\cup\{p\}$.
+
+\begin{lemma}\label{lem:slide}
+Let $P$ be a finite poset, $w\in\LL(P)$ and $p\in P$. Put $y_0=p$. As long as $P_{>y_i}$ is not empty, let $y_{i+1}$ be the
+first letter of $w$ that lies in $P_{>y_i}$. Let $y_s$ be the last letter that we get in this way. Write
+$w=A_0\,y_0\,A_1\,y_1\,A_2\cdots A_s\,y_s\,A_{s+1}$ with words $A_i$, which may be empty. Then
+\begin{equation}\label{eq:slide}
+  wG_p=A_0\,A_1\,y_0\,A_2\,y_1\cdots A_s\,y_{s-1}\,A_{s+1}\,y_s .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The maps $\tau_i,\tau_{i+1},\dots$ carry the letter $p$ to the right past all letters that are incomparable to it. No
+letter behind $p$ is below $p$. So $p$ is stopped by the first letter above it, which is $y_1$, and it stays directly in
+front of $y_1$. The next map compares $y_1$ with the letter behind it. So from now on $y_1$ is carried to the right until
+it meets $y_2$, and so on. No letter is above $y_s$, and this letter is carried to the end.
+\end{proof}
+
+We say that $G_p$ \emph{relocates} the letters $y_0,\dots,y_s$ in $w$. They form a chain $y_0<y_1<\dots<y_s$ in
+$P_{\ge p}$. For $i<s$ we say that $y_i$ \emph{comes to the place of} $y_{i+1}$, and we say that $y_s$ \emph{comes to the
+end}. The following is clear from \eqref{eq:slide}.
+\begin{enumerate}
+\item[(R1)] The letters that are not relocated keep their relative order.
+\item[(R2)] Let $q$ be a letter that is not relocated. If $y_i$ comes to the place of $y_{i+1}$, then $q$ stands before $y_i$ in
+$wG_p$ if and only if it stands before $y_{i+1}$ in $w$. In particular, if $q$ stands before a relocated letter in $w$, then it
+does so in $wG_p$ too.
+\end{enumerate}
+
+From here to the end of Section~\ref{sec:eigenvalues} we assume that $P$ satisfies condition (d) of
+Theorem~\ref{thm:main}.
+
+\begin{lemma}\label{lem:ladder}
+\begin{enumerate}
+\item[(a)] For every $p\in P$ the poset $P_{>p}$ is a ladder.
+\item[(b)] Let $\{b,c\}$ be a twin pair. Then $P_{>b}=P_{>c}$, and $\{b,c\}$ is a rung of $P_{>p}$ for every common lower
+bound $p$ of $b$ and $c$.
+\item[(c)] Let $R_1,\dots,R_s$ be the rungs of $P_{>p}$ from bottom to top. The letters that $G_p$ relocates in $w$ are
+$p$ and, for each $i$, the letter of $R_i$ that comes first in $w$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Two incomparable elements of $P_{>p}$ form a twin pair. So by (d) every element of $P_{>p}$ is incomparable to at most
+one other element of $P_{>p}$. Hence $P_{>p}$ is divided into blocks with one or two elements such that two different
+elements are incomparable if and only if they form a block. Let $q<r$ for elements $q$ and $r$ of different blocks. If the
+block of $q$ has another element $q'$, then $q'<r$, since $r<q'$ would give $q<q'$. In the same way we see that $q$ and $q'$
+are below the other element of the block of $r$. So the blocks are linearly ordered, and $P_{>p}$ is their ordinal sum.
+
+(b) Elements of different rungs of the ladder $P_{>p}$ are comparable. So $b$ and $c$ lie in the same rung, and this rung
+is $\{b,c\}$. The sets $P_{>b}$ and $P_{>c}$ are contained in $P_{>p}$. Both consist of the elements of the later rungs.
+
+(c) The elements of $P_{>p}$ that are above an element of $R_i$ are those of $R_{i+1},\dots,R_s$. The first of them in $w$
+lies in $R_{i+1}$. So the claim follows from Lemma~\ref{lem:slide}.
+\end{proof}
+
+Let $t=\{b,c\}$ be a twin pair. We call $p\in P$ a \emph{flipper} of $t$ if $p<b$ and $p<c$, and a \emph{setter} of $t$ if
+exactly one of the relations $p\le b$ and $p\le c$ holds. So $b$ and $c$ themselves are setters of $t$. The order in
+which $b$ and $c$ occur in a word $w$ is called the \emph{orientation} of $t$ in $w$.
+
+\begin{lemma}\label{lem:orientation}
+Let $t=\{b,c\}$ be a twin pair, $w\in\LL(P)$ and $p\in P$.
+\begin{enumerate}
+\item[(a)] If $p$ is a flipper of $t$, then $G_p$ relocates that one of the letters $b$ and $c$ that comes first in $w$,
+and not the other one. The orientation of $t$ in $wG_p$ is opposite to that in $w$.
+\item[(b)] If $p$ is a setter of $t$ and $p\le b$, then $G_p$ relocates $b$ and not $c$, and in $wG_p$ the letter $c$ stands
+before $b$.
+\item[(c)] Otherwise $G_p$ relocates neither $b$ nor $c$, and $t$ has the same orientation in $w$ and in $wG_p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) By Lemma~\ref{lem:ladder}, $\{b,c\}$ is a rung of $P_{>p}$, and the first claim holds. Let $b$ be the letter that is
+relocated. If it comes to the end, then $c$ stands before $b$ in $wG_p$. Otherwise $b$ comes to the place of a letter $d$
+above $b$. Then $d$ is above $c$ too, so $c$ stands before $d$ in $w$. By (R2) it stands before $b$ in $wG_p$.
+
+(b) We have $c\notin P_{\ge p}$, so $c$ is not relocated. If $p\ne b$, then $\{b\}$ is a rung of $P_{>p}$. Indeed, a rung
+$\{b,b'\}$ would be a twin pair with $b'\ne c$, and this contradicts (d). So $b$ is relocated in any case. The rest is
+shown as in (a).
+
+(c) Neither $b$ nor $c$ lies in $P_{\ge p}$, and the claim follows from (R1).
+\end{proof}
+
+Let $m$ be a product of maps $G_p$. By the lemma the orientation of $t$ in $wm$ depends only on $m$ and on the
+orientation of $t$ in $w$. If no setter of $t$ occurs in the product, then
+\begin{equation}\label{eq:flip}
+  \text{$m$ reverses the orientation of $t$ once for every factor $G_p$ for which $p$ is a flipper of $t$.}
+\end{equation}
+
+\section{Fixed points of products}\label{sec:fixed}
+
+In this section $m=G_{z_1}G_{z_2}\cdots G_{z_r}$ is a product of $r\ge1$ maps, $S=\{z_1,\dots,z_r\}$ is the set of its
+letters, and $R=P\setminus S^+$. In the new words, $\TT(S)$ is the set of all twin pairs that are contained in $S^+$ and have
+no setter in $S$. We apply $m$ again and again to a word $w$, and we call each application a \emph{pass}. This is a sequence
+of moves $G_{z_1},\dots,G_{z_r},G_{z_1},\dots$, in which any $r$ consecutive moves contain all $G_z$ with $z\in S$. The letters
+of $R$ are never relocated.
+
+\begin{lemma}\label{lem:passes}
+\begin{enumerate}
+\item[(a)] For every $y\in S^+$, any $2r$ consecutive moves of the sequence contain a move that relocates $y$.
+\item[(b)] If $k\ge2n$, then in $wm^k$ all letters of $R$ stand before all letters of $S^+$, in the same order as in $w$.
+\item[(c)] If $k\ge4n$, then $wm^k$ depends only on $m$, on $k$, on the order of the letters of $R$ in $w$, and on the
+orientations in $w$ of the twin pairs in $\TT(S)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Choose $z\in S$ with $z\le y$. If $y=z$, or if $\{y\}$ is a rung of $P_{>z}$, then every move $G_z$ relocates $y$.
+Otherwise $P_{>z}$ has a rung $\{y,y'\}$, and $z$ is a flipper of this twin pair. Suppose that none of the $2r$ moves
+relocates $y$. Then a move $G_z$ among the first $r$ of them relocates $y'$, and afterwards $y$ stands before $y'$. By
+Lemma~\ref{lem:orientation} this order can change only in a move that relocates $y$. So $y$ still stands before $y'$ when $G_z$
+occurs among the last $r$ moves. But then this move relocates $y$, a contradiction.
+
+(b) The letters of $R$ keep their order by (R1). For $y\in S^+$ let $s(y)$ be the number of rungs of $P_{>y}$. We show by
+induction on $s(y)$ that $y$ stands behind all letters of $R$ after $2(s(y)+1)\le2n$ passes. By (R2) this remains so. If
+$s(y)=0$, then $y$ comes to the end when it is relocated, and by (a) this happens within the first two passes. Let $s(y)>0$.
+The letters $d$ in the first rung of $P_{>y}$ lie in $S^+$ and have $s(d)=s(y)-1$. So after $2s(y)$ passes they stand behind all
+letters of $R$. Within the next two passes $y$ is relocated. It comes to the place of such a letter $d$, and by (R2) it then
+stands behind all letters of $R$.
+
+(c) By (b) we only have to consider the order of the letters of $S^+$. Let $w$ and $w'$ be two words in which every twin
+pair in $\TT(S)$ has the same orientation, and apply the $k$ passes to both of them. By Lemma~\ref{lem:orientation} the pairs in
+$\TT(S)$ have the same orientation in both runs at all times. Any other twin pair in $S^+$ has a setter $z\in S$, and as soon as
+$G_z$ has occurred, it has the same orientation in both runs too. So after the first pass all twin pairs in $S^+$ have the same
+orientations in both runs. By Lemma~\ref{lem:ladder}(c) these orientations determine which letters a move $G_z$ with $z\in S$
+relocates. So after the first pass every move relocates the same letters in both runs, and each of them comes to the end in both
+runs or to the place of the same letter.
+
+Let $y$ and $y'$ be two letters of $S^+$. We have to show that their order after the $k$ passes is the same in both runs.
+This is clear if they are comparable. If not, then no move relocates both of them, because the letters that a move
+relocates form a chain. We go back from the end to the last move that relocates one of them, say $y$. If $y$ comes to the end
+in this move, then $y'$ stands before $y$ at the end of both runs. Otherwise $y$ comes to the place of a letter $d$ above
+$y$. By (R2), $y'$ stands before $y$ at the end if and only if $y'$ stands before $d$ just before this move. Here $d\ne y'$,
+because $y$ and $y'$ are incomparable. If $d$ and $y'$ are comparable, then the order is decided, in the same way in both runs.
+If not, we continue with the letters $d$ and $y'$ and with the time just before this move. We have $s(d)=s(y)-1$, so
+$s(y)+s(y')$ becomes smaller in every step, and after at most $s(y)+s(y')+1\le2n-1$ steps the order is decided. By (a) every
+step goes back by at most two passes. Together these are at most $4n-2$ passes, and we do not come back to the first pass.
+\end{proof}
+
+Let $\fix(m)$ be the number of words $w\in\LL(P)$ with $wm=w$. For a twin pair $t$ let $r_t$ be the number of indices
+$i\in\{1,\dots,r\}$ such that $z_i$ is a flipper of $t$.
+
+\begin{proposition}\label{prop:fix}
+For $m=G_{z_1}\cdots G_{z_r}$ with $r\ge1$ and $S=\{z_1,\dots,z_r\}$ we have
+\[
+  \fix(m)=e(P\setminus S^+)\prod_{t\in\TT(S)}\bigl(1+(-1)^{r_t}\bigr).
+\]
+In particular, $\fix(m)$ depends only on how often each letter occurs in $z_1,\dots,z_r$, and not on their order.
+\end{proposition}
+
+\begin{proof}
+Let $k=4n$. If $wm=w$, let $u\in\LL(R)$ be the order of the letters of $R$ in $w$, and let $o$ be the family of the
+orientations in $w$ of the twin pairs in $\TT(S)$. These orientations are preserved by $m$. By \eqref{eq:flip}, $m$ reverses
+the orientation of $t\in\TT(S)$ exactly $r_t$ times. So $m$ preserves both orientations of $t$ if $r_t$ is even, and none
+if $r_t$ is odd. Hence the right side of the formula is the number of all pairs $(u,o)$ of an element $u\in\LL(R)$ and a
+family $o$ of orientations that is preserved by $m$. We show that every such pair belongs to exactly one word $w$ with
+$wm=w$.
+
+If $wm=w$, then $w=wm^k$, and by Lemma~\ref{lem:passes}(c) this word is determined by $(u,o)$. So there is at most one.
+Conversely, let $(u,o)$ be given. There is a linear extension $v$ of $S^+$ in which the twin pairs in $\TT(S)$ have the
+orientations $o$. To see this, begin with any linear extension of $S^+$. Suppose that a pair $\{b,c\}$ in $\TT(S)$ has the wrong
+orientation, and that $b$ stands before $c$. No letter between $b$ and $c$ is above $b$, because it would be above $c$ too. So we
+can move $b$ to the place directly behind $c$. By (d) this does not change the orientation of any other twin pair, and we can
+correct one pair after the other. Since $S^+$ is an up-set, $uv$ is a linear extension of $P$. In the words $uv$ and $(uv)m$ the
+letters of $R$ have the same order, and the twin pairs in $\TT(S)$ have the same orientations. So Lemma~\ref{lem:passes}(c)
+gives $(uv)m^k=(uv)m\,m^k$. This means that the word $w=(uv)m^k$ satisfies $wm=w$, and $(u,o)$ is the pair that belongs to it.
+\end{proof}
+
+\section{The eigenvalues}\label{sec:eigenvalues}
+
+\subsection{Triangular form}
+
+\begin{proposition}\label{prop:triangular}
+If $P$ satisfies (d), then there is a basis of $\CC^{\LL(P)}$ in which all matrices $G_p$, $p\in P$, are upper
+triangular.
+\end{proposition}
+
+\begin{proof}
+Let $\mathcal A$ be the algebra that is generated by the matrices $G_p$ and the identity. It is spanned by the identity
+and the products of the $G_p$. Let $p,q\in P$ and $K=G_pG_q-G_qG_p$. The trace of the matrix of a map is the number of
+fixed points of the map. So Proposition~\ref{prop:fix} gives $\tr(Km)=\fix(G_pG_qm)-\fix(G_qG_pm)=0$ for every product $m$ of
+maps $G_{p'}$ and for $m=1$. Therefore $K$ lies in the set $I$ of all $a\in\mathcal A$ such that $\tr(ab)=0$ for all
+$b\in\mathcal A$. This set is a two-sided ideal of $\mathcal A$. If $a\in I$, then $\tr(a^i)=0$ for all $i\ge1$, and so $a$ is
+nilpotent. An ideal of nilpotent elements in a finite-dimensional algebra is nilpotent, so $I^i=0$ for some $i$.
+
+Take a composition series of the $\mathcal A$-module $\CC^{\LL(P)}$, and let $V$ be one of its simple factors. Then $IV$ is a
+submodule of $V$, and $IV=V$ is impossible because $I$ is nilpotent. So $IV=0$. In particular, the matrices $G_p$ act on $V$
+as commuting operators, and since $V$ is simple, it has dimension $1$. A basis of $\CC^{\LL(P)}$ that is adapted to the
+composition series has the required property.
+\end{proof}
+
+\subsection{Multiplicities}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mult}]
+By Proposition~\ref{prop:triangular} the eigenvalues of $M$ are linear forms, namely the diagonal entries of $M$ in a suitable
+basis. Let $\mu(f)$ be the multiplicity of the linear form $f$. Then
+\begin{equation}\label{eq:power}
+  \tr(M^r)=\sum_f\mu(f)\,f^r\qquad(r\ge0).
+\end{equation}
+Let $r\ge1$. The matrix $M^r$ is the sum of $x_{z_1}\cdots x_{z_r}\,G_{z_1}\cdots G_{z_r}$ over all sequences
+$(z_1,\dots,z_r)$ in $P$. Let $S$ be the set of letters of such a sequence. If we multiply out the product in
+Proposition~\ref{prop:fix}, we get
+\[
+  \tr(G_{z_1}\cdots G_{z_r})=e(P\setminus S^+)\sum_{A\subseteq\TT(S)}\ \prod_{i=1}^r\eps_A(z_i).
+\]
+For fixed $S$ and $A$ we take the sum of $\prod_i\eps_A(z_i)x_{z_i}$ over all sequences of length $r$ in which exactly the letters
+of $S$ occur. By inclusion and exclusion it is $\sum_{X\subseteq S}(-1)^{|S\setminus X|}f_{A,X}^r$ with
+$f_{A,X}=\sum_{p\in X}\eps_A(p)\,x_p$. Together this gives
+\begin{equation}\label{eq:trace}
+  \tr(M^r)=\sum_{S\subseteq P}\ \sum_{A\subseteq\TT(S)}\ \sum_{X\subseteq S}(-1)^{|S\setminus X|}\,e(P\setminus S^+)\,f_{A,X}^r .
+\end{equation}
+Here we have added the summand for $S=\emptyset$, which is $0$ for $r\ge1$. With it \eqref{eq:trace} is also true for $r=0$, if
+$f^0=1$ for all $f$: the sum over $X$ is $0$ for $S\ne\emptyset$, and the summand for $S=\emptyset$ is $e(P)$.
+
+For finitely many different linear forms $f$ the sequences $(f^r)_{r\ge0}$ are linearly independent over the field of
+rational functions in the weights, by the Vandermonde determinant. So we can compare \eqref{eq:power} and \eqref{eq:trace}:
+the multiplicity $\mu(f)$ is the sum of the numbers $(-1)^{|S\setminus X|}e(P\setminus S^+)$ over all triples $(S,A,X)$ in
+\eqref{eq:trace} with $f_{A,X}=f$. In particular, only linear forms with the coefficients $0$, $1$ and $-1$ occur. If $f$ is
+given as in the theorem, then $f_{A,X'}=f$ means that $X'=X$ and that $\eps_A(p)=c_p$ for all $p\in X$. This is
+\eqref{eq:mult}. For $f=0$ we have $X=\emptyset$, and all $2^{|\TT(S)|}$ subsets $A$ of $\TT(S)$ count.
+\end{proof}
+
+Many terms in \eqref{eq:mult} cancel. The next proposition is more convenient for computations by hand.
+
+\begin{proposition}\label{prop:short}
+Let $A$ be a set of twin pairs, let $P_A$ be the set of all $p\in P$ that are not setters of a pair in $A$, and let
+$X\subseteq P_A$. Let $\mu_A(X)$ be the sum of $(-1)^{|S\setminus X|}e(P\setminus S^+)$ over all $S\subseteq P$ with
+$X\subseteq S$ and $A\subseteq\TT(S)$. If $X$ is not an up-set of the poset $P_A$, then $\mu_A(X)=0$. If it is one, then
+\[
+  \mu_A(X)=\sum_B(-1)^{|B|}\,e\bigl(P\setminus(X\cup B)^+\bigr),
+\]
+where $B$ runs through the sets of maximal elements of $P_A\setminus X$ for which $(X\cup B)^+$ contains all pairs in $A$.
+\end{proposition}
+
+By Theorem~\ref{thm:mult} the multiplicity of $\sum_{p\in X}c_px_p$ is the sum of the numbers $\mu_A(X)$ over all $A$ with
+$X\subseteq P_A$ and $\eps_A(p)=c_p$ for all $p\in X$, because $A\subseteq\TT(S)$ implies $S\subseteq P_A$.
+
+\begin{proof}
+The condition $A\subseteq\TT(S)$ means that $S\subseteq P_A$ and that $S^+$ contains all pairs in $A$. So for sets $S$ with
+$X\subseteq S\subseteq P_A$ it depends only on $S^+$. Suppose that $X$ is not an up-set of $P_A$. Then there is an element
+$q\in P_A\setminus X$ that is above an element of $X$. For $X\subseteq S\subseteq P_A$ the sets $S\cup\{q\}$ and
+$S\setminus\{q\}$ generate the same up-set, so the terms of the sum cancel in pairs.
+
+Now let $X$ be an up-set of $P_A$, and let $Q$ be the set of the maximal elements of $P_A\setminus X$. Consider the sets $S$ in
+the sum for which $S\setminus X$ is not contained in $Q$. For such a set $S$ some elements of $Q$ are above an element of
+$S\setminus X$. Let $q$ be the first of them in a fixed numbering of $Q$. Then $S\cup\{q\}$ and $S\setminus\{q\}$ generate the
+same up-set. They lead to the same element $q$, because $q$ is not below any other element of $P_A\setminus X$. So these terms
+cancel in pairs too. The sets $S=X\cup B$ with $B\subseteq Q$ are left.
+\end{proof}
+
+If $P$ is a rooted forest, then it has no twin pairs, so only $A=\emptyset$ occurs. The eigenvalues are the sums $x_X$ over the
+up-sets $X$ of $P$ with the multiplicity $\sum_B(-1)^{|B|}e(P\setminus(X\cup B))$, where $B$ runs through the sets of maximal
+elements of $P\setminus X$. This is \cite[Theorem 5.2]{AKS1}, where the multiplicity is written as a derangement number in the
+lattice of up-sets.
+
+\subsection{The coefficient \texorpdfstring{$-1$}{-1}}
+
+\begin{proof}[Proof of Corollary~\ref{cor:conj}]
+Any two different covers of an element form a twin pair. So by (d) an element has at most two covers.
+
+For the second statement we show that both conditions are equivalent to the condition that $p$ is a flipper of some twin
+pair. First, let $x_p$ have the coefficient $-1$ in an eigenvalue. By \eqref{eq:mult} we have $\eps_A(p)=-1$ for some $A$, so
+$p$ is a flipper of a pair in $A$. Conversely, let $p$ be a flipper of $i\ge1$ twin pairs. The coefficients of $x_p$ in
+the eigenvalues of $M$ are the eigenvalues of $G_p$, because we can put $x_p=1$ and all other weights equal to $0$. The set
+$\TT(\{p\})$ consists of the $i$ twin pairs with the flipper $p$. So Proposition~\ref{prop:fix} gives $\tr(G_p)=0$ and
+$\tr(G_p^2)=2^i\,e(P\setminus P_{\ge p})>0$. Hence the eigenvalues of $G_p$, which are $0$, $1$ or $-1$, have the sum $0$
+and are not all $0$. So $-1$ is one of them.
+
+Now let $p$ be a flipper of $\{b,c\}$. By Lemma~\ref{lem:ladder}, $\{b,c\}$ is a rung of $P_{>p}$. If it is the first rung,
+then $b$ and $c$ are covers of $p$. Otherwise they are covers of the elements of the rung before it, and these are above
+$p$. Conversely, if $q\ge p$ has two covers $b$ and $c$, then $\{b,c\}$ is a twin pair with the flipper $p$.
+\end{proof}
+
+\subsection{The monoid of the moves}
+
+\begin{remark}\label{rem:monoid}
+Let $\mathcal M$ be the monoid that is generated by the maps $G_p$ on $\LL(P)$. A finite monoid belongs to the class
+$\mathbf{DO(Ab)}$ if its maximal subgroups are abelian and if for any two idempotents $e,f$ in the same $\mathcal J$-class the
+product $ef$ is again an idempotent of this class. Almeida, Margolis, Steinberg and Volkov
+\cite[Theorem 4.3 and Corollary 4.6]{AMSV} proved that a finite monoid of complex matrices can be brought to upper triangular
+form if and only if it belongs to $\mathbf{DO(Ab)}$, and Steinberg \cite{St1}, \cite[Section 8.3]{St2} determined the eigenvalues
+of random walks on such monoids. So by Theorem~\ref{thm:main}, $\mathcal M$ belongs to $\mathbf{DO(Ab)}$ if and only if $P$
+satisfies (d). For the posets \eqref{eq:FL} this is due to Poznanovi\'c and Stasikelis \cite[Section 3]{PS2}.
+
+That (d) implies $\mathbf{DO(Ab)}$, and with it (b), can also be seen directly. Let $e,f\in\mathcal M$ be idempotents in the same
+$\mathcal J$-class, and let $S(e)$ be the set of all letters $p$ such that $G_p$ occurs in some product of moves that is equal to
+$e$. Since $e=ee$, all letters of $S(e)$ occur in one such product. We have $f=aeb$ with $a,b\in\mathcal M$, so
+$S(e)\subseteq S(f)$, and by symmetry $S(e)=S(f)$. If this set $S$ is empty, then $e=f=1$. Otherwise let $w\in\LL(P)$. In $w$ and in
+$we$ the letters of $P\setminus S^+$ have the same order. By \eqref{eq:flip}, $e$ reverses the orientation of a pair in $\TT(S)$
+either in all words or in none, and since $ee=e$, in none. So Lemma~\ref{lem:passes}(c), applied to $f=f^k$, gives $wef=wf$. Hence
+$ef=f$.
+
+Now let $g$ lie in the maximal subgroup with the identity $e$. Since $ge=g$ and $g^i=e$ for some $i$, $g$ is a product in which
+exactly the letters of $S=S(e)$ occur. By Lemma~\ref{lem:passes}(c), applied to $e=e^k$, the word $wg=(wg)e$ is determined by the
+order of the letters of $P\setminus S^+$ in $w$ and by the orientations in $wg$ of the pairs in $\TT(S)$. So $g$ is determined by
+the set of those pairs in $\TT(S)$ whose orientation it reverses, and the subgroup is isomorphic to a subgroup of
+$(\mathbb Z/2)^{|\TT(S)|}$.
+\end{remark}
+
+\section{Convex subposets}\label{sec:convex}
+
+In this section $P$ is an arbitrary finite poset.
+
+\begin{proposition}\label{prop:convex}
+If $M^P$ has linear eigenvalues and $C$ is a convex subposet of $P$, then $M^C$ has linear eigenvalues.
+\end{proposition}
+
+\begin{proof}
+Let $D$ be the set of all elements of $P$ that are below or equal to an element of $C$. We get $D$ from $P$ if we remove maximal
+elements one after the other, and since $C$ is convex, it is an up-set of $D$. So it is enough to consider two cases: $C$ is an
+up-set of $P$, or $C=P\setminus\{q\}$ with a maximal element $q$ of $P$. We use that every divisor of a product of factors $z-f$
+with linear forms $f$ is, up to a constant factor, again such a product, because polynomial rings over $\CC$ have unique
+factorization.
+
+\emph{Up-sets.} Let $C$ be an up-set of $P$, and let $u$ be a linear extension of $P\setminus C$. By Lemma~\ref{lem:slide} we
+have $(uv)G_p=u(vG_p)$ for all $v\in\LL(C)$ and $p\in C$. Put $x_p=0$ for all $p\notin C$. Then the rows of $M^P$ that belong
+to the words $uv$ have nonzero entries only in the columns that belong to words of the same kind, and there they form the
+matrix $M^C$. So $\det(z-M^C)$ divides $\det(z-M^P)$ for these weights. Hence $M^C$ has linear eigenvalues if $M^P$ has.
+
+\emph{Removing a maximal element.} Let $q$ be a maximal element of $P$, let $D=P\setminus\{q\}$ and $d=e(D)$. We use two
+matrices with entries $0$ and $1$. The matrix $J$ has rows $w\in\LL(P)$ and columns $u\in\LL(D)$, and the entry is $1$ if the
+letters of $D$ occur in $w$ in the order $u$. The matrix $\Pi$ has rows $u\in\LL(D)$ and columns $w\in\LL(P)$, and the entry is $1$
+if $w=uq$. Since $G_q$ moves $q$ to the end of the word, we have $G_q=J\,\Pi$, and $\Pi J$ is the identity matrix. Put
+$G_D=\sum_{p\in D}x_pG_p$. Let $u\in\LL(D)$ and $p\in D$. In the word $uq$ all letters of $D$ stand before $q$. So by
+Lemma~\ref{lem:slide} the letters of $D$ that $G_p$ relocates in $uq$ are those that it relocates in the word $u$ of $\LL(D)$, and in
+$(uq)G_p$ the letters of $D$ have the order $uG_p$. This means that $\Pi\,G_DJ=M^D$.
+
+The space $\CC^{\LL(P)}$ is the direct sum of the column space of $J$ and the kernel of $\Pi$. In a basis that consists of the
+columns of $J$ and of a basis of the kernel of $\Pi$ the matrices $G_q$ and $G_D$ become
+\[
+  \begin{pmatrix}1&0\\0&0\end{pmatrix}\qquad\text{and}\qquad\begin{pmatrix}M^D&K_{12}\\K_{21}&K_{22}\end{pmatrix},
+\]
+where the entries of $K_{12},K_{21},K_{22}$ are linear forms in the weights $x_p$ with $p\in D$. Since $M^P=x_qG_q+G_D$, we get
+\begin{equation}\label{eq:perturb}
+  \det(x_q+z-M^P)=\det\begin{pmatrix}z-M^D&-K_{12}\\-K_{21}&x_q+z-K_{22}\end{pmatrix}.
+\end{equation}
+This is a polynomial in $x_q$ of degree $e(P)-d$ with the leading coefficient $\det(z-M^D)$. Now suppose that
+$\det(z-M^P)=\prod_i(z-f_i)$ with linear forms $f_i=c_ix_q+g_i$, where $c_i\in\CC$ and $g_i$ is a linear form in the weights
+$x_p$ with $p\in D$. Then the left side of \eqref{eq:perturb} is the product of the factors $(1-c_i)x_q+z-g_i$. So its
+leading coefficient is, up to a constant factor, the product of the factors $z-g_i$ over all $i$ with $c_i=1$. Hence $M^D$
+has linear eigenvalues.
+\end{proof}
+
+The last step is first-order perturbation theory, written with determinants. If $x_q$ is large compared with the other weights,
+then $d$ of the eigenvalues of $M^P$ are close to $x_q$, and their differences to $x_q$ are close to the eigenvalues of $M^D$.
+
+\begin{lemma}\label{lem:three}
+The matrices $M^Y$, $M^H$ and $M^W$ do not have linear eigenvalues.
+\end{lemma}
+
+\begin{proof}
+In each case we give the weight $0$ to all letters except two. If the matrix had linear eigenvalues, then every factor of its
+characteristic polynomial for these weights would be a product of linear factors $z-f$, where $f$ is a linear form in the
+remaining weights $x$ and $y$. In each case we find a factor for which this is not true.
+
+\emph{The poset $Y$.} Let $x$ be the weight of $j$ and $y$ that of $c_1$. Every word begins with $j$. We write only the
+indices of the other letters, so $123$ stands for $jc_1c_2c_3$. The map $G_j$ moves the first of these three letters to the
+end, and $G_{c_1}$ moves $1$ to the end. Both maps commute with the exchange of $2$ and $3$. So $M$ maps the space of the column
+vectors $g$ that change their sign under this exchange to itself. For example, the entry of $Mg$ at $213$ is
+$x\,g(132)+y\,g(231)=-x\,g(123)+y\,g(231)$. In the coordinates $g(123),g(213),g(231)$ the matrix of $M$ on this space and its
+characteristic polynomial are
+\[
+  \begin{pmatrix}0&0&x+y\\-x&0&y\\0&-x&y\end{pmatrix}\qquad\text{and}\qquad z^3-yz^2+xyz-x^2(x+y).
+\]
+Suppose that $z=ax+by$ with $a,b\in\CC$ is a zero of this polynomial. The coefficients of $y^3$ and $x^3$ give $b^3=b^2$ and
+$a^3=1$. If $b=0$, then the coefficient of $x^2y$ gives $-a^2+a-1=0$, and it follows that $a^3=-1$. If $b=1$, then the
+coefficient of $xy^2$ gives $3a-2a+1=0$, and again $a^3=-1$. Both contradict $a^3=1$.
+
+\emph{The poset $H$.} Let $x$ be the weight of $j$ and $y$ that of $b$. There are three words, $jbcd$, $jbdc$ and $jcbd$. The map
+$G_j$ sends them to $jcbd$, $jbcd$ and $jbdc$, and $G_b$ sends them to $jcbd$, $jbcd$ and $jcbd$. So
+\[
+  M=\begin{pmatrix}0&0&x+y\\x+y&0&0\\0&x&y\end{pmatrix},\qquad\det(z-M)=(z-x-y)(z^2+xz+x^2+xy).
+\]
+The discriminant $-x(3x+4y)$ of the second factor is not a square in $\CC[x,y]$, so this factor is irreducible.
+
+\emph{The poset $W$.} Let $x$ be the weight of $j$ and $y$ that of $j'$. The letter $j$ is stopped by the first of the letters
+$b$ and $c$, and this letter goes to the end. The letter $j'$ is stopped by the first of $b$ and $c'$, and this letter goes to
+the end. We divide the words into four classes according to the order of $b,c,c'$: in class 1 the letter $b$ is the first
+of the three, in class 2 it is the last, in class 3 the order is $cbc'$, and in class 4 it is $c'bc$. The map $G_j$ sends the
+classes $1,2,3,4$ to the classes $2,4,1,2$, and $G_{j'}$ sends them to $2,3,2,1$. So $M$ maps the space of the column vectors that
+are constant on each class to itself. There it acts as the first of the matrices
+\[
+  \begin{pmatrix}0&x+y&0&0\\0&0&y&x\\x&y&0&0\\y&x&0&0\end{pmatrix},\qquad z(z-x-y)(z^2+(x+y)z+2xy),
+\]
+and the polynomial on the right is its characteristic polynomial. The discriminant $x^2-6xy+y^2$ of the last factor is not a
+square in $\CC[x,y]$, so this factor is irreducible.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+\begin{proposition}\label{prop:step}
+If no convex subposet of $P$ is isomorphic to $Y$, $H$ or $W$, then any two different twin pairs of $P$ are disjoint.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1. Every element of $P$ has at most two covers.} An element and three of its covers form a convex subposet that is
+isomorphic to $Y$.
+
+\emph{Step 2. If $b$ and $c$ are two different covers of $p$, then $P_{>b}=P_{>c}$.} Let $d$ be a cover of $b$. We show that
+$d>c$. We have $d\ne c$, and $d$ is not below $c$, because $p<b<d$ and $c$ covers $p$. Suppose that $c$ and $d$ are incomparable.
+Then the subposet $\{p,b,c,d\}$ is isomorphic to $H$. It is also convex. Indeed, let $p<q<d$. Then $q$ is above or equal to a
+cover of $p$. By Step 1 this is $b$ or $c$, and it is not $c$, because $c$ is not below $d$. From $b\le q<d$ we get $q=b$,
+because $d$ covers $b$. So we have a contradiction. Hence all covers of $b$ are above $c$, and $P_{>b}\subseteq P_{>c}$. The
+other inclusion follows by symmetry.
+
+\emph{Step 3. For every $p\in P$ the poset $P_{>p}$ is a ladder.} We use induction on the number of its elements. If it is empty,
+there is nothing to show. If $p$ has only one cover $b$, then $P_{>p}=\{b\}\oplus P_{>b}$. If it has two covers $b$ and $c$, then
+$P_{>p}=\{b,c\}\oplus P_{>b}$ by Step 2. By the induction hypothesis $P_{>b}$ is a ladder.
+
+\emph{Step 4.} Suppose that $\{b,c\}$ and $\{b,c'\}$ are twin pairs with $c\ne c'$. Let $p$ be maximal among the common lower bounds
+of $b$ and $c$, and $p'$ maximal among those of $b$ and $c'$. By Step 3, $\{b,c\}$ is a rung of the ladder $P_{>p}$. It is the first
+rung, because the elements of the rungs before it are common lower bounds of $b$ and $c$ above $p$. So $b$ and $c$ are covers of
+$p$, and $P_{>b}=P_{>c}$. In the same way, $b$ and $c'$ are covers of $p'$, and $P_{>b}=P_{>c'}$.
+
+The elements $c$ and $c'$ are incomparable, because $c<c'$ would give $c'\in P_{>c}=P_{>b}$ and $c'<c$ would give
+$c\in P_{>c'}=P_{>b}$. So $b,c,c'$ are pairwise incomparable, and they cannot all lie in one ladder. Hence $p$ is not below $c'$, and
+$p'$ is not below $c$. Since $p'<c'$ and $p<c$, it follows that neither $p\le p'$ nor $p'\le p$. Moreover, $c'\le p$ would give
+$c'<b$, and $c\le p'$ would give $c<b$. So $p$ and $c'$ are incomparable, and so are $p'$ and $c$. Therefore the subposet
+$\{p,p',b,c,c'\}$ is isomorphic to $W$, with $p$ and $p'$ in the places of $j$ and $j'$. It is convex, because $b$ and $c$ cover
+$p$, and $b$ and $c'$ cover $p'$. This is a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:triangular} shows that (d) implies (b). If (b) holds, then in a suitable basis $M^P$ is a triangular
+matrix with linear forms on the diagonal, and we get (a). If (a) holds, then by Proposition~\ref{prop:convex} all convex
+subposets of $P$ have linear eigenvalues, so by Lemma~\ref{lem:three} none of them is isomorphic to $Y$, $H$ or $W$. This is (c).
+By Proposition~\ref{prop:step}, (c) implies (d).
+\end{proof}
+
+\section{Examples and complements}\label{sec:complements}
+
+\subsection{An example}\label{sec:example}
+
+The poset $P_0$ in Figure~\ref{fig:posets} has the twin pairs $\{2,3\}$, with the flipper $1$ and the setters $2,3$, and
+$\{4,5\}$, with the flippers $1,2,3$ and the setters $4,5,6$. So it satisfies (d). It is not one of the posets \eqref{eq:FL}, and
+its Hasse diagram is not contained in that of a poset $A_k\oplus A_2$. Table~\ref{tab:example} shows its eigenvalues.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lc@{\hspace{2.5em}}lc@{\hspace{2.5em}}lc}
+\toprule
+eigenvalue & mult. & eigenvalue & mult. & eigenvalue & mult.\\
+\midrule
+$x_1+x_2+x_3+x_4+x_5+x_6$ & $1$ & $x_4+x_5$ & $3$ & $-x_1-x_2-x_3$ & $1$\\
+$x_2+x_3+x_4+x_5$ & $1$ & $x_4$ & $2$ & $-x_2-x_3$ & $1$\\
+$-x_1+x_4+x_5+x_6$ & $1$ & $x_1$ & $1$ & $-x_2$ & $1$\\
+$x_2+x_4+x_5$ & $1$ & $0$ & $3$ & $-x_3$ & $1$\\
+$x_3+x_4+x_5$ & $1$ & & & & \\
+\bottomrule
+\end{tabular}
+\caption{The $18$ eigenvalues of $M^P$ for the poset $P_0$, with their multiplicities.}
+\label{tab:example}
+\end{table}
+
+For example, take $f=x_1$ in Proposition~\ref{prop:short}. We need $\eps_A(1)=1$, so $A$ is empty or contains both twin pairs.
+The empty set $A$ contributes $0$, because $\{1\}$ is not an up-set of $P_0$. If $A$ contains both twin pairs, then all elements
+except $1$ are setters, so $P_A=\{1\}$. Only $B=\emptyset$ occurs, and the multiplicity is $e(\{6\})=1$.
+
+\subsection{Posets inside \texorpdfstring{$A_k\oplus A_2$}{Ak + A2}}\label{sec:height2}
+
+Let $P$ be a poset as in Conjecture~\ref{conj:PS}. It consists of two elements $a$ and $b$ and a set $E$ of $k$ further
+elements, and all its relations are of the form $p<a$ or $p<b$ with $p\in E$. Let $E_0$, $E_a$, $E_b$, $E_{ab}$ be the sets
+of the elements of $E$ that are below neither $a$ nor $b$, only below $a$, only below $b$, and below both, and let $k_0$,
+$k_a$, $k_b$, $k_{ab}$ be the numbers of their elements. So $\alpha=k_a+k_{ab}$ elements are below $a$, and
+$\beta=k_b+k_{ab}$ are below $b$. For $0\le j\le l$ let $\delta(l,j)=\sum_{i=0}^j(-1)^i\binom ji(l-i)!$ be the number of
+permutations of $l$ letters that fix none of $j$ given letters. We read $j\,\delta(l,j-1)$ as $0$ if $j=0$.
+
+\begin{proposition}\label{prop:height2}
+The eigenvalues of $M^P$ are the following linear forms, with the given multiplicities, which can be $0$.
+\begin{enumerate}
+\item[(i)] $x_U+x_a+x_b$ for $U\subseteq E$, with multiplicity $\delta(k-|U|,k-|U|)$.
+\item[(ii)] $x_V+x_a$ for $V\subseteq E_0\cup E_a$, with multiplicity $\frac j{\beta+1}\,\delta(k-|V|,j-1)$, where
+$j=k_0+k_a-|V|$, and $x_V+x_b$ for $V\subseteq E_0\cup E_b$, with multiplicity $\frac j{\alpha+1}\,\delta(k-|V|,j-1)$, where
+$j=k_0+k_b-|V|$.
+\item[(iii)] $x_U-x_V$ for $U\subseteq E_0$ and $\emptyset\ne V\subseteq E_{ab}$, with multiplicity
+$\delta(k-|U|-|V|,\,k_0+k_{ab}-|U|-|V|)$.
+\item[(iv)] $x_U$ for $U\subseteq E_0$, where $U=\emptyset$ gives the eigenvalue $0$, with multiplicity
+\[
+  \Bigl(\frac1{\alpha+1}+\frac1{\beta+1}\Bigr)\frac j{k-k_0+2}\;\delta(k-|U|+1,\,j-1)+\delta(k-|U|,\,j+k_{ab}),\qquad j=k_0-|U| .
+\]
+\end{enumerate}
+\end{proposition}
+
+If exactly one relation of $A_k\oplus A_2$ is missing, this is \cite[Theorem 27]{PS1}.
+
+\begin{proof}
+The only possible twin pair is $t=\{a,b\}$. Its flippers are the elements of $E_{ab}$, and its setters are $a$, $b$ and the
+elements of $E_a\cup E_b$. So the multiplicity of $x_U-x_V$ in (iii) is $\mu_{\{t\}}(U\cup V)$, and the multiplicity of $x_X$
+is $\mu_\emptyset(X)$, to which $\mu_{\{t\}}(X)$ is added if $X\subseteq E_0$ and $E_{ab}\ne\emptyset$.
+
+For $A=\{t\}$ the poset $P_A=E_0\cup E_{ab}$ is an antichain, and $P\setminus(X\cup B)^+$ is an antichain with $k-|X|-|B|$
+elements. If $X$ contains an element of $E_{ab}$, then all $B\subseteq P_A\setminus X$ are allowed in
+Proposition~\ref{prop:short}, and we get (iii). If $X\subseteq E_0$, then only those $B$ are allowed that contain an element
+of $E_{ab}$, and we get
+\begin{equation}\label{eq:second}
+  \mu_{\{t\}}(X)=\delta(k-|X|,\,k_0-|X|+k_{ab})-\delta(k-|X|,\,k_0-|X|).
+\end{equation}
+
+Now let $A=\emptyset$, and let $X$ be an up-set of $P$. If $a,b\in X$, then $P\setminus X$ is an antichain, and we get (i).
+Let $X=V\cup\{a\}$ with $V\subseteq E_0\cup E_a$. The maximal elements of $P\setminus X$ are $b$ and the $j$ elements of
+$(E_0\cup E_a)\setminus V$. Let $B$ contain $i$ of these $j$ elements, and let $g=k-|V|-i=j-i+\beta$. Then
+$e(P\setminus(X\cup B))$ is $g!$ if $b\in B$, and $(g+1)!/(\beta+1)$ if $b\notin B$, because then $b$ has to stand behind
+$\beta$ given letters. The difference is $g!\,(j-i)/(\beta+1)$. Since $\binom ji(j-i)=j\binom{j-1}i$, we get
+\[
+  \mu_\emptyset(X)=\sum_{i=0}^j(-1)^i\binom ji\frac{j-i}{\beta+1}\,(k-|V|-i)!=\frac j{\beta+1}\,\delta(k-|V|,j-1).
+\]
+This is the first half of (ii), and the second half follows in the same way.
+
+Finally, let $X=U\subseteq E_0$, and put $j=k_0-|U|$, $l=k-k_0$ and $\lambda=\frac1{\alpha+1}+\frac1{\beta+1}$. The maximal
+elements of $P\setminus X$ are $a$, $b$ and the $j$ elements of $E_0\setminus U$. Let $B$ contain $i$ of these $j$ elements,
+and let $g=k-|U|-i=j-i+l$. Then $e(P\setminus(X\cup B))$ is $g!$ if $a,b\in B$. It is $(g+1)!/(\alpha+1)$ if $B$ contains
+only $b$, and $(g+1)!/(\beta+1)$ if it contains only $a$. If $a,b\notin B$, it is $\lambda\,(g+2)!/(l+2)$. Indeed, if we
+delete the letters in $E_0$ from such a word, then a word with $l+2$ letters is left, which ends with $b$ or with $a$. There
+are $(l+1)!/(\alpha+1)$ words of the first kind and $(l+1)!/(\beta+1)$ of the second kind, and each of them comes from
+$(g+2)!/(l+2)!$ words. With their signs the four numbers have the sum
+\[
+  \frac{\lambda\,(g+2)!}{l+2}-\lambda\,(g+1)!+g!=\frac{\lambda\,(j-i)}{l+2}\,(g+1)!+g! .
+\]
+As before we get $\mu_\emptyset(X)=\frac{\lambda j}{l+2}\,\delta(k-|U|+1,j-1)+\delta(k-|U|,j)$, and with \eqref{eq:second}
+this gives (iv).
+\end{proof}
+
+\subsection{Which posets satisfy the conditions?}\label{sec:doubling}
+
+The posets in Theorem~\ref{thm:main} are obtained from rooted forests by doubling some of the elements. Let $F$ be a rooted
+forest and let $Z$ be a set of elements of $F$ that are not minimal. Replace every $z\in Z$ by two incomparable elements $z'$
+and $z''$. For every element $q$ of $F$ whose cover is some $z\in Z$ decide whether $q$, or both $q'$ and $q''$ if $q\in Z$, shall
+be below $z'$ only, below $z''$ only, or below both, such that for each $z\in Z$ the last case occurs at least once. All other
+covering relations of $F$ are kept, and $P$ is the poset that is generated by these relations.
+
+\begin{proposition}\label{prop:doubling}
+The posets that arise in this way are exactly the posets that satisfy (d).
+\end{proposition}
+
+\begin{proof}
+Let $P$ arise in this way. The two copies $z'$ and $z''$ of an element of $Z$ have the same elements above them, and the
+elements of $F$ above a given element form a chain. So two incomparable elements of $P$ with a common lower bound are the two
+copies of one element of $Z$, and (d) holds. Conversely, let $P$ satisfy (d). By Lemma~\ref{lem:ladder}(b) the two elements
+of a twin pair have the same elements above them. So we get a poset $F$ if we identify the two elements of every twin pair. By
+Lemma~\ref{lem:ladder}(a) the elements of $F$ above a given element form a chain. So $F$ is a rooted forest, and $P$ arises
+from $F$ as described.
+\end{proof}
+
+Table~\ref{tab:numbers} shows how many posets satisfy the conditions. The first row is the sequence
+\href{https://oeis.org/A000112}{A000112} in the On-Line Encyclopedia of Integer Sequences. The last row is the sequence
+\href{https://oeis.org/A000081}{A000081}, because the rooted forests with $n$ elements correspond to the rooted trees with
+$n+1$ elements.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrrrrr}
+\toprule
+$n$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$\\
+\midrule
+all posets & $1$ & $2$ & $5$ & $16$ & $63$ & $318$ & $2045$ & $16999$\\
+linear eigenvalues & $1$ & $2$ & $5$ & $14$ & $41$ & $129$ & $415$ & $1382$\\
+rooted forests & $1$ & $2$ & $4$ & $9$ & $20$ & $48$ & $115$ & $286$\\
+\bottomrule
+\end{tabular}
+\caption{The number of posets with $n$ elements up to isomorphism, the number of those for which $M^P$ has linear eigenvalues,
+and the number of rooted forests among these.}
+\label{tab:numbers}
+\end{table}
+
+\section{Programs}\label{sec:programs}
+
+Two programs accompany this paper as ancillary files. They are written in Python, need no other packages, and run for less
+than a minute each. The proofs do not use them.
+
+The program \file{verify.py} lists all posets with at most $6$ elements and checks that (c) and (d) agree on them. For those
+that satisfy (d) and have at most $180$ linear extensions it compares $\det(z-M)$ with the product of the factors in
+Theorem~\ref{thm:mult} at a random point modulo the prime $2^{61}-1$. For $175$ posets that violate (d), among them all of
+those with at most $5$ elements, it shows that the eigenvalues are not linear. It also checks Corollary~\ref{cor:conj},
+Lemma~\ref{lem:three}, Table~\ref{tab:example}, and Proposition~\ref{prop:height2} for $k\le4$. The program
+\file{second\_check.py} shares no code with the first one. It counts the posets of Section~\ref{sec:doubling}, decides (b) for
+all posets with at most $5$ elements, and tests Propositions~\ref{prop:fix} and~\ref{prop:short}, Remark~\ref{rem:monoid},
+and the leading coefficient of \eqref{eq:perturb}.
+
+\section{Questions}
+
+If $P$ is a disjoint union of chains, then the multiplicities count the linear extensions without fixed points of certain
+subposets \cite[Theorem 5.3]{AKS1}. Is there a similar description of $\mu(f)$ as a number of words for all posets in
+Theorem~\ref{thm:main}? For ladders $M^P$ is diagonalizable, but in general not for rooted forests \cite[Section 3]{PS1}. For
+which posets in Theorem~\ref{thm:main} is it diagonalizable? Ayyer, Klee and Schilling \cite[Section 8]{AKS2} define the
+promotion chain more generally on a set of permutations, where $\tau_i$ exchanges two neighbors if the result lies in the set.
+For which sets of permutations are the eigenvalues linear?
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes
+full responsibility for the contents.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{AMSV}
+J. Almeida, S. Margolis, B. Steinberg, and M. Volkov, Representation theory of finite semigroups, semigroup radicals and
+formal language theory, \emph{Trans. Amer. Math. Soc.} \textbf{361} (2009), 1429-1461.
+\href{https://arxiv.org/abs/math/0702400}{arXiv:math/0702400}.
+
+\bibitem{AKS1}
+A. Ayyer, S. Klee, and A. Schilling, Combinatorial Markov chains on linear extensions, \emph{J. Algebraic Combin.}
+\textbf{39} (2014), 853-881. \href{https://arxiv.org/abs/1205.7074}{arXiv:1205.7074}.
+
+\bibitem{AKS2}
+A. Ayyer, S. Klee, and A. Schilling, Markov chains for promotion operators, in: \emph{Algebraic Monoids, Group Embeddings,
+and Algebraic Combinatorics}, Fields Inst. Commun. \textbf{71}, Springer, New York, 2014, 285-304.
+\href{https://arxiv.org/abs/1307.7499}{arXiv:1307.7499}.
+
+\bibitem{Donnelly}
+P. Donnelly, The heaps process, libraries, and size-biased permutations, \emph{J. Appl. Probab.} \textbf{28} (1991), 321-335.
+\href{https://doi.org/10.2307/3214869}{doi:10.2307/3214869}.
+
+\bibitem{KR}
+S. Kapoor and E. M. Reingold, Stochastic rearrangement rules for self-organizing data structures, \emph{Algorithmica}
+\textbf{6} (1991), 278-291. \href{https://doi.org/10.1007/BF01759046}{doi:10.1007/BF01759046}.
+
+\bibitem{Phatarfod}
+R. M. Phatarfod, On the matrix occurring in a linear search problem, \emph{J. Appl. Probab.} \textbf{28} (1991), 336-346.
+\href{https://doi.org/10.2307/3214870}{doi:10.2307/3214870}.
+
+\bibitem{PS1}
+S. Poznanovi\'c and K. Stasikelis, Properties of the promotion Markov chain on linear extensions, \emph{J. Algebraic Combin.}
+\textbf{47} (2018), 505-528. \href{https://arxiv.org/abs/1708.03633}{arXiv:1708.03633}.
+
+\bibitem{PS2}
+S. Poznanovi\'c and K. Stasikelis, Random shuffles on trees using extended promotion, \emph{Internat. J. Algebra Comput.}
+\textbf{29} (2019), 561-580. \href{https://arxiv.org/abs/1908.11764}{arXiv:1908.11764}.
+
+\bibitem{Schutz}
+M.-P. Sch\"utzenberger, Promotion des morphismes d'ensembles ordonn\'es, \emph{Discrete Math.} \textbf{2} (1972), 73-94.
+\href{https://doi.org/10.1016/0012-365X(72)90062-3}{doi:10.1016/0012-365X(72)90062-3}.
+
+\bibitem{St1}
+B. Steinberg, M\"obius functions and semigroup representation theory, \emph{J. Combin. Theory Ser. A} \textbf{113} (2006),
+866-881. \href{https://doi.org/10.1016/j.jcta.2005.08.004}{doi:10.1016/j.jcta.2005.08.004}.
+
+\bibitem{St2}
+B. Steinberg, M\"obius functions and semigroup representation theory II: Character formulas and multiplicities, \emph{Adv.
+Math.} \textbf{217} (2008), 1521-1557. \href{https://arxiv.org/abs/math/0607564}{arXiv:math/0607564}.
+
+\end{thebibliography}
+
+\end{document}

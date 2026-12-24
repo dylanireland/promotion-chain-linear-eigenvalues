@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Posets whose promotion Markov chain has linear eigenvalues"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  Ayyer, Klee and Schilling introduced a Markov chain on the linear extensions of a finite poset, in which every
+  element has a weight, and asked for which posets all eigenvalues are linear in the weights. This repository has a
+  paper that answers the question: this is so if and only if the pairs of incomparable elements with a common lower
+  bound are pairwise disjoint. The paper also gives the multiplicities of the eigenvalues, proves two parts of a
+  conjecture of Ayyer, Klee and Schilling and corrects the third, and proves a conjecture of Poznanovic and
+  Stasikelis. Two programs check the results on small posets. Not peer reviewed. The programs and the data are under
+  the MIT License. The paper and the text are under the Creative Commons Attribution 4.0 International License
+  (CC BY 4.0).
+keywords:
+  - promotion
+  - linear extension
+  - poset
+  - Markov chain
+  - eigenvalue
