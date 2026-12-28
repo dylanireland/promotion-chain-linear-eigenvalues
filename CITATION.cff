@@ -7,6 +7,7 @@ authors:
     given-names: Dylan
 version: 1.0.0
 date-released: 2026-12-24
+url: "https://hexagonmath.org/2612.10461"
 license: MIT
 abstract: >-
   Ayyer, Klee and Schilling introduced a Markov chain on the linear extensions of a finite poset, in which every

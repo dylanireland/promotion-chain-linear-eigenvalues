@@ -2,7 +2,7 @@
 
 By Dylan Ireland, December 2026. Not peer reviewed. Corrections are welcome: please open an issue.
 
-<!-- paper: add the Hexagon link here -->
+The paper is on Hexagon: [hexagon:2612.10461](https://hexagonmath.org/2612.10461).
 
 Some books stand on a shelf, and there are rules of the form "this book has to stand left of that one". Again and
 again a book is picked at random and moved to the right as far as the rules allow. In 2014 A. Ayyer, S. Klee and
