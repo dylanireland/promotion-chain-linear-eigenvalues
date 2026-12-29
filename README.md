@@ -83,8 +83,8 @@ modulo a large prime. In the other 175 cases it shows that the eigenvalues canno
 
     python3 second_check.py
 
-This also takes less than a minute, shares no code with the first program, and tests the steps of the proof. Both
-programs run on GitHub after every change. They cover only small cases. That the statement holds for every number of
+This also takes less than a minute, shares no code with the first program, and tests the steps of the proof.
+They cover only small cases. That the statement holds for every number of
 books rests on the proof, which does not use them. The file numbers.json has the numbers that the programs compare.
 
 ## Earlier work
